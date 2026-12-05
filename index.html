@@ -155,7 +155,7 @@ select:focus{outline:none;border-color:var(--accent);}
 .shift-table th,.shift-table td{border:1px solid var(--border);padding:0;}
 .shift-table th{background:var(--surface2);color:var(--text-muted);font-weight:400;white-space:nowrap;padding:4px 6px;font-family:'DM Mono',monospace;}
 .th-date{background:var(--surface2);color:var(--text);font-weight:500;padding:6px 10px;min-width:110px;vertical-align:top;}
-.th-staff{width:32px;min-width:32px;text-align:center;font-size:10px;color:var(--accent);background:var(--surface);padding:4px 2px;}
+.th-staff{width:46px;min-width:46px;word-break:break-all;text-align:center;font-size:10px;color:var(--accent);background:var(--surface);padding:4px 2px;}
 .cell{width:28px;min-width:28px;height:28px;cursor:default;}
 .cell.off{background:var(--cell-off);}
 .cell.empty{background:var(--cell-empty);}
@@ -180,6 +180,20 @@ select:focus{outline:none;border-color:var(--accent);}
 .pw-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:16px;padding:14px;text-align:center;letter-spacing:.2em;margin-bottom:12px;font-family:'DM Mono',monospace;}
 .pw-wrap input:focus{outline:none;border-color:var(--accent);}
 .pw-error{color:#a05a5a;font-size:12px;margin-top:8px;display:none;}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-h{text-align:center;font-size:11px;color:var(--text-dim);padding:2px 0;}
+.cal-c{background:var(--surface);border:1px solid var(--border);border-radius:6px;min-height:46px;padding:3px 2px;text-align:center;cursor:pointer;}
+.cal-c.closed{background:var(--surface2);color:var(--text-dim);}
+.cal-c.irr{border-color:var(--accent);border-width:2px;}
+.cal-c.sel{background:var(--accent-soft);}
+.cal-n{font-size:13px;line-height:1.3;}
+.cal-n.sun{color:#c0504d;} .cal-n.sat{color:#4a7fb5;}
+.cal-t{font-size:10px;color:var(--text-muted);}
+.cal-sel{width:76px !important;padding:10px 26px 10px 12px !important;background-position:right 9px center !important;margin-bottom:0 !important;}
+.cal-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.cal-btns button{flex:1;min-width:72px;background:var(--accent-soft);border:1px solid rgba(200,151,90,0.3);border-radius:8px;color:var(--accent);font-size:13px;padding:10px 6px;cursor:pointer;}
+.cal-btns button.gray{background:var(--surface2);color:var(--text-muted);border-color:var(--border);}
 </style>
 </head>
 <body>
@@ -259,8 +273,9 @@ select:focus{outline:none;border-color:var(--accent);}
     <button class="admin-nav-btn" id="navInput" onclick="switchAdminTab('input')">希望の入力・修正</button>
     <button class="admin-nav-btn" id="navSubmissions" onclick="switchAdminTab('submissions')">提出一覧</button>
     <button class="admin-nav-btn" id="navStaff" onclick="switchAdminTab('staff')">スタッフ管理</button>
-    <button class="admin-nav-btn" id="navSpecial" onclick="switchAdminTab('special')">特別営業時間</button>
-    <button class="admin-nav-btn" id="navClosed" onclick="switchAdminTab('closed')">定休日・休業日</button>
+    <button class="admin-nav-btn" id="navCal" onclick="switchAdminTab('cal')">営業カレンダー</button>
+    <button class="admin-nav-btn" id="navSpecial" style="display:none" onclick="switchAdminTab('special')">特別営業時間</button>
+    <button class="admin-nav-btn" id="navClosed" style="display:none" onclick="switchAdminTab('closed')">定休日・休業日</button>
     <button class="admin-nav-btn" id="navPeriod" onclick="switchAdminTab('period')">期間の調整</button>
   </div>
 
@@ -315,6 +330,28 @@ select:focus{outline:none;border-color:var(--accent);}
       <textarea id="importText" rows="8" style="width:100%" placeholder="KH&#10;12/16 ~17&#10;12/18 全&#10;12/19 x"></textarea>
       <button class="btn-primary" style="margin-top:8px" onclick="parseImport()">読み取り結果を確認 →</button>
       <div id="importPreview" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div id="tabCal" style="display:none">
+    <div class="settings-form">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button class="btn-secondary" style="width:auto;margin:0;padding:6px 14px" onclick="calMove(-1)">◀</button>
+        <div id="calTitle" style="font-size:15px"></div>
+        <button class="btn-secondary" style="width:auto;margin:0;padding:6px 14px" onclick="calMove(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p style="font-size:11px;color:var(--text-dim);margin-top:8px">各日の数字は営業時間（休＝定休日・休業）。太い枠はイレギュラー設定済みの日。</p>
+    </div>
+    <div class="settings-form" id="calPanel"></div>
+    <div class="settings-form">
+      <div class="form-row" style="flex-wrap:wrap">
+        <label style="min-width:auto">毎週の定休日</label>
+        <select id="calWeekly" style="margin-bottom:0" onchange="calSetWeekly(this.value)">
+          <option value="">なし</option><option value="0">日曜日</option><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option>
+        </select>
+      </div>
     </div>
   </div>
 
@@ -925,7 +962,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbxSK0AtvUmPnUaZtbun-ads
 const ADMIN_PW='1234';
 
 function switchAdminTab(tab){
-  ['shift','input','submissions','staff','special','closed','period'].forEach(t=>{
+  ['shift','input','submissions','staff','cal','special','closed','period'].forEach(t=>{
     document.getElementById('nav'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active',t===tab);
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display=t===tab?'':'none';
   });
@@ -933,6 +970,7 @@ function switchAdminTab(tab){
   if(tab==='input')renderAdminInput();
   if(tab==='submissions')renderSubmissions();
   if(tab==='staff')renderStaffList();
+  if(tab==='cal')renderCal();
   if(tab==='special')renderSpecialList();
   if(tab==='closed')renderClosedList();
   if(tab==='period')renderPeriodOverride();
@@ -1059,6 +1097,79 @@ async function saveImport(){
   document.getElementById('importPreview').innerHTML='';
   document.getElementById('importText').value='';
   alert(name+' の希望を保存しました');
+}
+
+// ===== Business calendar =====
+let calMonth=null, calSel=null;
+function calMove(n){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1);renderCal();}
+function renderCal(){
+  if(!calMonth){const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1);}
+  const y=calMonth.getFullYear(), m=calMonth.getMonth();
+  document.getElementById('calTitle').textContent=y+'年'+(m+1)+'月';
+  const wk=getWeeklyClosedDays();
+  document.getElementById('calWeekly').value=wk.length?wk[0]:'';
+  const g=document.getElementById('calGrid'); g.innerHTML='';
+  DOW.forEach(w=>{const h=document.createElement('div');h.className='cal-h';h.textContent=w;g.appendChild(h);});
+  const first=new Date(y,m,1), last=new Date(y,m+1,0);
+  for(let i=0;i<first.getDay();i++)g.appendChild(document.createElement('div'));
+  for(let day=1;day<=last.getDate();day++){
+    const d=new Date(y,m,day), ds=toDS(d), closed=isClosedDay(d), hr=getHourRange(d);
+    const irr=getSpecialHours().some(s=>s.date===ds)||getClosedDays().some(c=>c.date===ds)||getReopenedDays().includes(ds);
+    const c=document.createElement('div');
+    c.className='cal-c'+(closed?' closed':'')+(irr?' irr':'')+(ds===calSel?' sel':'');
+    const n=document.createElement('div');
+    n.className='cal-n'+((d.getDay()===0||isHoliday(d))?' sun':d.getDay()===6?' sat':'');
+    n.textContent=day;
+    const t=document.createElement('div');t.className='cal-t';t.textContent=closed?'休':hr.start+'-'+hr.end;
+    c.appendChild(n);c.appendChild(t);
+    c.onclick=()=>{calSel=ds;renderCal();};
+    g.appendChild(c);
+  }
+  renderCalPanel();
+}
+function renderCalPanel(){
+  const p=document.getElementById('calPanel');
+  if(!calSel){p.innerHTML='<div style="font-size:12px;color:var(--text-dim)">日付をタップすると、その日の営業時間を変更できます</div>';return;}
+  const d=new Date(calSel+'T00:00:00'), closed=isClosedDay(d), hr=getHourRange(d);
+  const irr=getSpecialHours().some(s=>s.date===calSel)||getClosedDays().some(c=>c.date===calSel)||getReopenedDays().includes(calSel);
+  const opts=(a,b,v)=>{let o='';for(let h=a;h<=b;h++)o+='<option value="'+h+'"'+(h===v?' selected':'')+'>'+h+'</option>';return o;};
+  p.innerHTML='<div style="font-size:14px;margin-bottom:4px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') 現在：'+(closed?'休業':hr.start+'〜'+hr.end+'時')+'</div>'
+   +'<div class="cal-btns"><button onclick="calApply(\'open\',7,22)">7〜22時</button><button onclick="calApply(\'open\',8,22)">8〜22時</button><button class="gray" onclick="calApply(\'closed\')">休業にする</button>'+(irr?'<button class="gray" onclick="calApply(\'normal\')">通常に戻す</button>':'')+'</div>'
+   +'<div class="form-row" style="margin-top:6px"><label style="min-width:auto">時短など</label><select id="calS" class="cal-sel">'+opts(0,23,closed?8:hr.start)+'</select><span class="sep">〜</span><select id="calE" class="cal-sel">'+opts(1,24,closed?22:hr.end)+'</select><span class="sep">時</span></div>'
+   +'<button class="add-btn" style="margin-top:8px" onclick="calApplyCustom()">この時間にする</button>';
+}
+function calApplyCustom(){
+  const a=parseInt(document.getElementById('calS').value), b=parseInt(document.getElementById('calE').value);
+  if(b<=a){alert('終了時間は開始より後にしてください');return;}
+  calApply('open',a,b);
+}
+async function calApply(mode,hs,he){
+  const ds=calSel; if(!ds)return;
+  const d=new Date(ds+'T00:00:00');
+  const sp=getSpecialHours().filter(s=>s.date!==ds);
+  const cl=getClosedDays().filter(c=>c.date!==ds);
+  const re=getReopenedDays().filter(x=>x!==ds);
+  const weekly=getWeeklyClosedDays().includes(d.getDay());
+  const def=isSpecialDay(d)?{start:7,end:22}:{start:8,end:22};
+  if(mode==='closed'){ if(!weekly) cl.push({id:Date.now(),date:ds,note:''}); }
+  else if(mode==='open'){
+    if(weekly) re.push(ds);
+    if(hs!==def.start||he!==def.end) sp.push({id:Date.now(),date:ds,hourStart:hs,hourEnd:he,note:''});
+  }
+  showLoading(true,'保存中...');
+  try{
+    await gasPost({action:'saveSettings',specialHours:sp,closedDays:cl,reopenedDays:re});
+    _cache.settings.specialHours=sp;_cache.settings.closedDays=cl;_cache.settings.reopenedDays=re;
+  }catch(e){showLoading(false);alert('保存に失敗しました。もう一度お試しください。');return;}
+  showLoading(false);
+  renderCal();
+}
+async function calSetWeekly(v){
+  showLoading(true,'保存中...');
+  try{await saveWeeklyClosedDays(v===''?[]:[parseInt(v)]);}
+  catch(e){showLoading(false);alert('保存に失敗しました。');return;}
+  showLoading(false);
+  renderCal();
 }
 
 // ===== Shift View =====
