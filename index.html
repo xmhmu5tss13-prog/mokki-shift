@@ -185,11 +185,11 @@ select:focus{outline:none;border-color:var(--accent);}
 <body>
 <header>
   <div class="logo" onclick="showSetup()" style="cursor:pointer">MÖKKI</div>
-  <div class="period-badge" id="periodBadge">シフト希望入力</div>
+  <div class="period-badge" id="periodBadge">シフト管理</div>
 </header>
 
 <!-- Setup -->
-<div class="screen active" id="setupScreen">
+<div class="screen" id="setupScreen">
   <h2>シフト希望を入力</h2>
   <p class="sub">名前を選んで希望を送信してください</p>
   <div class="period-banner">
@@ -200,7 +200,6 @@ select:focus{outline:none;border-color:var(--accent);}
   <div class="section-label">名前</div>
   <select id="nameSelect"><option value="">選択してください</option></select>
   <button class="btn-primary" id="startBtn" disabled>入力を始める →</button>
-  <div class="admin-link"><a onclick="showAdminLogin()">管理者ページ</a></div>
 </div>
 
 <!-- Main Input -->
@@ -211,9 +210,9 @@ select:focus{outline:none;border-color:var(--accent);}
   </div>
   <div id="daysList"></div>
   <div class="complete-section">
-    <p>入力が終わったら送信してください。<br>期限内であれば後から再送信して修正できます。</p>
+    <p>入力が終わったら確認へ進んでください。</p>
     <button class="btn-primary" onclick="showConfirm()">内容を確認する →</button>
-    <button class="btn-secondary" onclick="showSetup()">ホームに戻る</button>
+    <button class="btn-secondary" onclick="showSetup()">管理画面に戻る</button>
   </div>
   <div style="height:20px"></div>
 </div>
@@ -230,16 +229,16 @@ select:focus{outline:none;border-color:var(--accent);}
   <h2>内容を確認</h2>
   <p class="sub">この内容で送信しますか？</p>
   <div class="confirm-list" id="confirmList"></div>
-  <button class="btn-primary" onclick="submitData()">送信して完了 ✓</button>
+  <button class="btn-primary" onclick="submitData()">保存する ✓</button>
   <button class="btn-secondary" onclick="backToMain()">← 戻って修正する</button>
 </div>
 
 <!-- Done -->
 <div class="screen" id="doneScreen">
   <div class="done-icon">🌿</div>
-  <h2>送信完了！</h2>
-  <p class="sub" id="doneMsg">ありがとうございます！<br>シフトが確定したらお知らせします。</p>
-  <button class="btn-primary" style="margin-top:30px" onclick="showSetup()">ホームに戻る</button>
+  <h2>保存しました</h2>
+  <p class="sub" id="doneMsg">希望を保存しました。</p>
+  <button class="btn-primary" style="margin-top:30px" onclick="showSetup()">管理画面に戻る</button>
 </div>
 
 <!-- Admin Login -->
@@ -249,7 +248,6 @@ select:focus{outline:none;border-color:var(--accent);}
     <input type="password" id="pwInput" placeholder="••••" maxlength="8" onkeydown="if(event.key==='Enter')checkPw()">
     <button class="btn-primary" onclick="checkPw()">入る</button>
     <div class="pw-error" id="pwError">パスワードが違います</div>
-    <div style="margin-top:16px"><button class="btn-secondary" onclick="showSetup()">← 戻る</button></div>
   </div>
 </div>
 
@@ -258,6 +256,7 @@ select:focus{outline:none;border-color:var(--accent);}
   <h2>管理者ページ</h2>
   <div class="admin-nav">
     <button class="admin-nav-btn active" id="navShift" onclick="switchAdminTab('shift')">シフト確認</button>
+    <button class="admin-nav-btn" id="navInput" onclick="switchAdminTab('input')">希望の入力・修正</button>
     <button class="admin-nav-btn" id="navSubmissions" onclick="switchAdminTab('submissions')">提出一覧</button>
     <button class="admin-nav-btn" id="navStaff" onclick="switchAdminTab('staff')">スタッフ管理</button>
     <button class="admin-nav-btn" id="navSpecial" onclick="switchAdminTab('special')">特別営業時間</button>
@@ -300,6 +299,23 @@ select:focus{outline:none;border-color:var(--accent);}
       </div>
     </div>
     <div id="staffList"></div>
+  </div>
+
+  <!-- Manual input -->
+  <div id="tabInput" style="display:none">
+    <div class="settings-form">
+      <h3>希望の入力・修正</h3>
+      <select id="adminPeriodSelect" onchange="pendingImport=null;document.getElementById('importPreview').innerHTML=''"></select>
+      <select id="adminNameSelect" style="margin-top:8px"><option value="">スタッフを選択</option></select>
+      <button class="btn-primary" style="margin-top:10px" onclick="adminStartInput()">手動で入力・修正する →</button>
+    </div>
+    <div class="settings-form" style="margin-top:14px">
+      <h3>貼り付けて取り込み</h3>
+      <p class="sub" style="margin-bottom:8px">チャットで受け取ったテキストを貼ってください（1行目がイニシャル）。上の期間に取り込みます。</p>
+      <textarea id="importText" rows="8" style="width:100%" placeholder="KH&#10;12/16 ~17&#10;12/18 全&#10;12/19 x"></textarea>
+      <button class="btn-primary" style="margin-top:8px" onclick="parseImport()">読み取り結果を確認 →</button>
+      <div id="importPreview" style="margin-top:10px"></div>
+    </div>
   </div>
 
   <!-- Special hours -->
@@ -391,7 +407,6 @@ select:focus{outline:none;border-color:var(--accent);}
     <div id="periodOverrideStatus"></div>
   </div>
 
-  <button class="btn-secondary" style="max-width:200px;margin-top:16px" onclick="showSetup()">← 入力画面に戻る</button>
 </div>
 
 <script>
@@ -479,7 +494,7 @@ function showLoading(show, message) {
 const getSubmissions = () => _cache.submissions || [];
 const getConfirmed = () => _cache.confirmed || {};
 const getShiftMemoVal = () => _cache.memo || '';
-const getStaff = () => (_cache.settings && _cache.settings.staff) || ['K','A','B','C','D','E','F','G'];
+const getStaff = () => (_cache.settings && _cache.settings.staff) || ['KM','AS','NW','TK','KH','NM'];
 const getSpecialHours = () => (_cache.settings && _cache.settings.specialHours) || [];
 const getClosedDays = () => (_cache.settings && _cache.settings.closedDays) || [];
 
@@ -603,7 +618,7 @@ async function savePeriodOverride(override) {
 const toDS = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const DOW = ['日','月','火','水','木','金','土'];
 const getDOW = d => DOW[d.getDay()];
-const HOLIDAYS = new Set(['2025-01-01','2025-01-13','2025-02-11','2025-02-23','2025-02-24','2025-03-20','2025-04-29','2025-05-03','2025-05-04','2025-05-05','2025-05-06','2025-07-21','2025-08-11','2025-09-15','2025-09-22','2025-09-23','2025-10-13','2025-11-03','2025-11-23','2025-11-24','2025-12-23','2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2026-12-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23']);
+const HOLIDAYS = new Set(['2025-01-01','2025-01-13','2025-02-11','2025-02-23','2025-02-24','2025-03-20','2025-04-29','2025-05-03','2025-05-04','2025-05-05','2025-05-06','2025-07-21','2025-08-11','2025-09-15','2025-09-22','2025-09-23','2025-10-13','2025-11-03','2025-11-23','2025-11-24','2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23']);
 const isHoliday = d => HOLIDAYS.has(toDS(d));
 const isSpecialDay = d => d.getDay()===0 || d.getDay()===6 || isHoliday(d);
 const isClosedDay = d => {
@@ -883,10 +898,9 @@ function showScreen(id){
   if(id!=='mainScreen')document.getElementById('submitBar').style.display='none';
 }
 
+let adminAuthed=false;
 async function showSetup(){
-  document.getElementById('nameSelect').value=''; selectedName='';
-  document.getElementById('startBtn').disabled=true;
-  await init(); showScreen('setupScreen');
+  showScreen(adminAuthed?'adminScreen':'adminLoginScreen');
 }
 
 // ===== Admin =====
@@ -898,6 +912,7 @@ function showAdminLogin(){
 
 async function checkPw(){
   if(document.getElementById('pwInput').value===ADMIN_PW){
+    adminAuthed=true;
     showScreen('adminScreen');
     await loadAll();
     switchAdminTab('shift');
@@ -910,16 +925,140 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbxSK0AtvUmPnUaZtbun-ads
 const ADMIN_PW='1234';
 
 function switchAdminTab(tab){
-  ['shift','submissions','staff','special','closed','period'].forEach(t=>{
+  ['shift','input','submissions','staff','special','closed','period'].forEach(t=>{
     document.getElementById('nav'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active',t===tab);
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display=t===tab?'':'none';
   });
   if(tab==='shift')renderShiftView();
+  if(tab==='input')renderAdminInput();
   if(tab==='submissions')renderSubmissions();
   if(tab==='staff')renderStaffList();
   if(tab==='special')renderSpecialList();
   if(tab==='closed')renderClosedList();
   if(tab==='period')renderPeriodOverride();
+}
+
+// ===== Admin manual input =====
+let pendingImport=null;
+function periodForDate(d){
+  const ov=getPeriodOverride(), ds=toDS(d);
+  if(ov&&ov.start&&ov.end&&ds>=ov.start&&ds<=ov.end) return getCurrentPeriod();
+  let sy=d.getFullYear(), sm=d.getMonth();
+  if(d.getDate()<16){sm--; if(sm<0){sm=11;sy--;}}
+  const start=new Date(sy,sm,16);
+  let ey=sy, em=sm+1; if(em>11){em=0;ey++;}
+  const end=new Date(ey,em,15);
+  const smn=sm+1, emn=em+1;
+  return {start,end,isLocked:false,
+    label:`${smn}月16日 〜 ${ey===sy?'':ey+'年'}${emn}月15日`,
+    labelShort:`${smn}/16〜${emn}/15`,
+    key:`${sy}-${String(smn).padStart(2,'0')}-16`};
+}
+function getAdminPeriod(){
+  const sel=document.getElementById('adminPeriodSelect');
+  return sel._ps[sel.selectedIndex];
+}
+function renderAdminInput(){
+  const psel=document.getElementById('adminPeriodSelect');
+  if(!psel.options.length){
+    const today=new Date(), ps=[];
+    for(let k=-1;k<=2;k++) ps.push(periodForDate(new Date(today.getFullYear(),today.getMonth()+k,16)));
+    let def=ps.findIndex(p=>p.start>today); if(def<0)def=1;
+    ps.forEach(p=>{const o=document.createElement('option');o.textContent=p.label;psel.appendChild(o);});
+    psel._ps=ps; psel.selectedIndex=def;
+  }
+  const sel=document.getElementById('adminNameSelect'), v=sel.value;
+  sel.innerHTML='<option value="">スタッフを選択</option>';
+  getStaff().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
+  sel.value=v;
+}
+async function adminStartInput(){
+  const n=document.getElementById('adminNameSelect').value;
+  if(!n){alert('スタッフを選んでください');return;}
+  selectedName=n;
+  currentPeriod=getAdminPeriod();
+  await startInput();
+}
+
+function normImport(t){
+  return t.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[～〜]/g,'~').replace(/：/g,':').replace(/／/g,'/').replace(/[×✕✖]/g,'x').replace(/　/g,' ');
+}
+function parseImport(){
+  const lines=document.getElementById('importText').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){alert('テキストを貼り付けてください');return;}
+  const name=lines[0].toUpperCase();
+  if(!getStaff().includes(name)){alert('「'+lines[0]+'」はスタッフに登録されていません');return;}
+  const p=getAdminPeriod(), warns=[], map={}; let rest=false;
+  for(const l0 of lines.slice(1)){
+    const l=normImport(l0);
+    if(/^メモ/.test(l))continue;
+    if(/^他/.test(l)&&/全/.test(l)){rest=true;continue;}
+    const m=l.match(/^(\d{1,2})\/(\d{1,2})\s*:?\s*(.+)$/);
+    if(!m){warns.push('読めない行：'+l0);continue;}
+    let d=null;
+    for(const y of [p.start.getFullYear(),p.end.getFullYear()]){
+      const t=new Date(y,+m[1]-1,+m[2]);
+      if(t>=p.start&&t<=p.end){d=t;break;}
+    }
+    if(!d){warns.push(m[1]+'/'+m[2]+' は選んだ期間の外です');continue;}
+    const ds=toDS(d), lab=(d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+')';
+    const c=m[3].replace(/\s/g,''), hr=getHourRange(d);
+    let e={date:ds,unavail:false,allday:false,start:null,end:null,note:''}, r;
+    if(c==='x'||c==='X') e.unavail=true;
+    else if(/^全/.test(c)) e.allday=true;
+    else if((r=c.match(/^~(\d+)時?$/))){e.start=hr.start;e.end=+r[1];}
+    else if((r=c.match(/^(\d+)時?[~-](\d+)時?$/))){e.start=+r[1];e.end=+r[2];}
+    else if((r=c.match(/^(\d+)時?~$/))){e.start=+r[1];e.end=hr.end;}
+    else if(/^(午前~?|am)$/i.test(c)){e.start=hr.start;e.end=Math.min(hr.start+9,hr.end);}
+    else {warns.push(lab+' 内容が読めません：'+m[3]);continue;}
+    if(isClosedDay(d)){
+      if(!e.unavail)warns.push(lab+' は定休日のため入力しませんでした');
+      continue;
+    }
+    if(e.start!==null){
+      if(e.start<hr.start)e.start=hr.start;
+      if(e.end>hr.end)e.end=hr.end;
+      if(e.end<=e.start){warns.push(lab+' 時間がおかしいので入力しませんでした');continue;}
+    }
+    map[ds]=e;
+  }
+  if(rest) getDatesInPeriod(p).forEach(d=>{
+    const ds=toDS(d);
+    if(!map[ds]&&!isClosedDay(d)) map[ds]={date:ds,unavail:false,allday:true,start:null,end:null,note:''};
+  });
+  const entries=Object.values(map).sort((a,b)=>a.date.localeCompare(b.date));
+  pendingImport={name,p,entries};
+  const fmt=e=>{const d=new Date(e.date+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') '+(e.unavail?'×':e.allday?'終日OK':e.start+'〜'+e.end+'時');};
+  const box=document.getElementById('importPreview');
+  box.innerHTML='';
+  const h=document.createElement('div');
+  h.style.cssText='font-size:12px;margin-bottom:6px';
+  h.textContent=name+'：'+p.label+'（'+entries.length+'日分）。同じ人の既存の希望は上書きされます。';
+  box.appendChild(h);
+  if(warns.length){
+    const w=document.createElement('div');
+    w.style.cssText='font-size:12px;color:#a05a5a;margin-bottom:6px;white-space:pre-wrap';
+    w.textContent='⚠ '+warns.join('\n⚠ ');
+    box.appendChild(w);
+  }
+  const pre=document.createElement('div');
+  pre.style.cssText='font-size:12px;line-height:1.6;columns:2;margin-bottom:8px';
+  pre.textContent=entries.map(fmt).join('\n');
+  pre.style.whiteSpace='pre-wrap';
+  box.appendChild(pre);
+  const b1=document.createElement('button');b1.className='btn-primary';b1.textContent='この内容で保存';b1.onclick=saveImport;
+  const b2=document.createElement('button');b2.className='btn-secondary';b2.textContent='やり直す';b2.onclick=()=>{pendingImport=null;box.innerHTML='';};
+  box.appendChild(b1);box.appendChild(b2);
+}
+async function saveImport(){
+  if(!pendingImport)return;
+  const {name,p,entries}=pendingImport;
+  try{await addSubmission({name,period:p.label,periodKey:p.key,entries});}catch(e){return;}
+  pendingImport=null;
+  document.getElementById('importPreview').innerHTML='';
+  document.getElementById('importText').value='';
+  alert(name+' の希望を保存しました');
 }
 
 // ===== Shift View =====
@@ -1338,8 +1477,12 @@ async function deleteClosed(id,silent){
 }
 
 // Init
-document.getElementById("startBtn").addEventListener("click", () => startInput());
-init();
+init().then(async () => {
+  adminAuthed=true;
+  showScreen('adminScreen');
+  await loadAll();
+  switchAdminTab('shift');
+});
 </script>
 </body>
 </html>
