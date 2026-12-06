@@ -1098,7 +1098,7 @@ function parseImport(){
   for(const l0 of lines.slice(1)){
     const l=normImport(l0);
     if(/^メモ/.test(l))continue;
-    if(/^他/.test(l)&&/全/.test(l)){rest=true;continue;}
+    if(/^他/.test(l)){ if(/全/.test(l))rest='all'; else if(/x|不可|休/.test(l))rest='x'; else warns.push('読めない行：'+l0); continue; }
     const m=l.match(/^(\d{1,2})\/(\d{1,2})\s*:?\s*(.+)$/);
     if(!m){warns.push('読めない行：'+l0);continue;}
     let d=null;
@@ -1130,7 +1130,7 @@ function parseImport(){
   }
   if(rest) getDatesInPeriod(p).forEach(d=>{
     const ds=toDS(d);
-    if(!map[ds]&&!isClosedDay(d)) map[ds]={date:ds,unavail:false,allday:true,start:null,end:null,note:''};
+    if(!map[ds]&&!isClosedDay(d)) map[ds]={date:ds,unavail:rest==='x',allday:rest==='all',start:null,end:null,note:''};
   });
   const entries=Object.values(map).sort((a,b)=>a.date.localeCompare(b.date));
   pendingImport={name,p,entries};
