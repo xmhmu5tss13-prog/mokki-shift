@@ -244,9 +244,20 @@ header{padding:8px 20px !important;}
 .in-left,.in-right{flex:1 1 0 !important;min-width:0;}
 #tabInput>div:first-child{max-width:1000px;margin:0 auto 10px;}
 #calWeekly{min-width:130px;padding:8px 40px 8px 14px !important;background-position:right 12px center !important;}
-.shift-table tr.first-row td{border-top:3px solid #7a5c3a !important;}
-.shift-table tr.day-b .th-staff,.shift-table td.date-cell.day-b{background:#ece3d3 !important;}
-.shift-table tr.day-a .th-staff,.shift-table td.date-cell.day-a{background:#fff;}
+
+
+
+.shift-table{border-collapse:collapse;border:2px solid #7a5c3a;}
+.shift-table tr.day-hdr td{border-top:2px solid #7a5c3a !important;height:19px;padding:0;}
+.shift-table td.dcell{font-size:12px;text-align:left;padding:0 6px;white-space:nowrap;}
+.shift-table td.dcell.wd{background:#fff;}
+.shift-table td.dcell.sat{background:#dbe8f5;}
+.shift-table td.dcell.sun{background:#f4d9d9;}
+.shift-table td.dcell.sp{background:#fbe5cf;}
+.shift-table td.dcell.closed{background:#666;color:#fff;}
+.shift-table td.hdrc{background:#bdbdbd;}
+.shift-table td.hdrc.closed{background:#666;}
+.shift-table td.blank{background:#fff;border-bottom:none;}
 </style>
 </head>
 <body>
@@ -1370,7 +1381,7 @@ function buildShiftTable(periodKey, periodData){
     table.className='shift-table';
     const thead=document.createElement('thead');
     const hr0=document.createElement('tr');
-    ['日付','名前'].forEach(t=>{const th=document.createElement('th');th.textContent=t;hr0.appendChild(th);});
+    for(let k=0;k<2;k++){hr0.appendChild(document.createElement('th'));}
     hours.forEach(h=>{
       const th=document.createElement('th');
       th.textContent=h;
@@ -1381,49 +1392,34 @@ function buildShiftTable(periodKey, periodData){
     table.appendChild(thead);
     const tbody=document.createElement('tbody');
 
-    let dayIdx=0;
     part.forEach(d=>{
       const ds=toDS(d);
-      if(isClosedDay(d))return;
-      const dcls=(dayIdx++%2)?'day-b':'day-a';
+      const closed=isClosedDay(d);
       const hr=getHourRange(d);
       const dow=getDOW(d), isHol=isHoliday(d), isSat=d.getDay()===6, isSun=d.getDay()===0;
+      // day header row
+      const hrow=document.createElement('tr');
+      hrow.className='day-hdr';
+      const dc=document.createElement('td');
+      dc.colSpan=2;
+      dc.className='dcell '+(closed?'closed':(isSun||isHol)?'sun':isSat?'sat':hr.isSpecial?'sp':'wd');
+      dc.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 ('+dow+')';
+      if(hr.isSpecial&&!closed)dc.title='特別営業時間 '+hr.start+'〜'+hr.end+'時';
+      hrow.appendChild(dc);
+      hours.forEach(()=>{
+        const td=document.createElement('td');
+        td.className='hdrc'+(closed?' closed':'');
+        hrow.appendChild(td);
+      });
+      tbody.appendChild(hrow);
+      if(closed)return;
+
       const activeStaff=staff.filter(s=>{const e=lookup[s]?.[ds];return !e||!e.unavail;});
-      const dateColor=isSat?'#5a8ab0':(isSun||isHol)?'#a05a5a':'var(--text)';
-      const mkDateCell=rows=>{
-        const td=document.createElement('td');
-        td.className='date-cell '+dcls;
-        td.rowSpan=rows;
-        const a=document.createElement('span');
-        a.style.color=dateColor;
-        a.textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+dow+(isHol?'祝':'');
-        td.appendChild(a);
-        if(hr.isSpecial){
-          const b=document.createElement('div');
-          b.style.cssText='font-size:9px;color:#8ab05a';
-          b.textContent='⚡'+hr.start+'-'+hr.end;
-          td.appendChild(b);
-        }
-        return td;
-      };
-
-      if(!activeStaff.length){
+      activeStaff.forEach(name=>{
         const row=document.createElement('tr');
-        row.className='first-row '+dcls;
-        row.appendChild(mkDateCell(1));
-        const td=document.createElement('td');
-        td.colSpan=1+hours.length;
-        td.style.cssText='font-size:9px;color:var(--text-dim);padding:0 6px;';
-        td.textContent='希望者なし';
-        row.appendChild(td);
-        tbody.appendChild(row);
-        return;
-      }
-
-      activeStaff.forEach((name,idx)=>{
-        const row=document.createElement('tr');
-        row.className=dcls;
-        if(idx===0){row.className='first-row '+dcls;row.appendChild(mkDateCell(activeStaff.length));}
+        const blank=document.createElement('td');
+        blank.className='blank';
+        row.appendChild(blank);
         const tdN=document.createElement('td');
         tdN.className='th-staff';
         tdN.textContent=name;
