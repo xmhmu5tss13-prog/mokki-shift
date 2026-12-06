@@ -377,8 +377,8 @@ header{padding:8px 20px !important;}
     <div class="in-wrap">
       <div class="settings-form in-left">
         <h3>貼り付けて取り込み</h3>
-        <p class="sub" style="margin-bottom:6px;font-size:11px">チャットで受け取ったテキストを貼ってください（1行目が名前）。同じ人の既存の希望は上書きされます。</p>
-        <textarea id="importText" rows="10" style="width:100%" placeholder="山田&#10;12/16 ~17&#10;12/18 全&#10;12/19 x"></textarea>
+        <p class="sub" style="margin-bottom:6px;font-size:11px">チャットで受け取ったテキストを貼ってください。何人分でもまとめて貼れます（人ごとに名前の行から始める）。</p>
+        <textarea id="importText" rows="10" style="width:100%" placeholder="【山田】&#10;他:x&#10;12/16 ~17&#10;12/18 全&#10;&#10;【鈴木】&#10;12/19 x"></textarea>
         <button class="btn-primary" style="margin-top:8px;padding:10px" onclick="parseImport()">読み取り結果を確認 →</button>
         <div id="importPreview" style="margin-top:10px"></div>
       </div>
@@ -1089,18 +1089,18 @@ function normImport(t){
   return t.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
     .replace(/[～〜]/g,'~').replace(/：/g,':').replace(/／/g,'/').replace(/[×✕✖]/g,'x').replace(/　/g,' ');
 }
-function parseImport(){
-  const lines=document.getElementById('importText').value.split('\n').map(l=>l.trim()).filter(Boolean);
-  if(!lines.length){alert('テキストを貼り付けてください');return;}
-  const name=lines[0].toUpperCase();
-  if(!getStaff().includes(name)){alert('「'+lines[0]+'」はスタッフに登録されていません');return;}
-  const p=getAdminPeriod(), warns=[], map={}; let rest=false;
-  for(const l0 of lines.slice(1)){
+function parseBlock(name,lines,p){
+  const warns=[], map={}; let rest=false;
+  for(const l0 of lines){
     const l=normImport(l0);
     if(/^メモ/.test(l))continue;
     if(/^他/.test(l)){ if(/全/.test(l))rest='all'; else if(/x|不可|休/.test(l))rest='x'; else warns.push('読めない行：'+l0); continue; }
     const m=l.match(/^(\d{1,2})\/(\d{1,2})\s*:?\s*(.+)$/);
-    if(!m){warns.push('読めない行：'+l0);continue;}
+    if(!m){
+      if(!/\d/.test(l)) warns.push('「'+l0+'」はスタッフに登録されていません（名前の文字の違いに注意）');
+      else warns.push('読めない行：'+l0);
+      continue;
+    }
     let d=null;
     for(const y of [p.start.getFullYear(),p.end.getFullYear()]){
       const t=new Date(y,+m[1]-1,+m[2]);
@@ -1118,11 +1118,11 @@ function parseImport(){
     else if(/^(午前~?|am)$/i.test(c)){e.start=hr.start;e.end=Math.min(hr.start+9,hr.end);}
     else {warns.push(lab+' 内容が読めません：'+m[3]);continue;}
     if(isClosedDay(d)){
-      if(!e.unavail)warns.push(lab+' は定休日のため入力しませんでした');
+      if(!e.unavail)warns.push(lab+' は定休日・休業日のため入力しませんでした');
       continue;
     }
     if(e.start!==null){
-      if(e.start<hr.start)e.start=hr.start;
+      if(e.start<hr.start){warns.push(lab+' '+e.start+'時開始は営業時間外のため'+hr.start+'時にしました');e.start=hr.start;}
       if(e.end>hr.end)e.end=hr.end;
       if(e.end<=e.start){warns.push(lab+' 時間がおかしいので入力しませんでした');continue;}
     }
@@ -1133,134 +1133,63 @@ function parseImport(){
     if(!map[ds]&&!isClosedDay(d)) map[ds]={date:ds,unavail:rest==='x',allday:rest==='all',start:null,end:null,note:''};
   });
   const entries=Object.values(map).sort((a,b)=>a.date.localeCompare(b.date));
-  pendingImport={name,p,entries};
-  const fmt=e=>{const d=new Date(e.date+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') '+(e.unavail?'×':e.allday?'終日OK':e.start+'〜'+e.end+'時');};
+  return {name,entries,warns};
+}
+function parseImport(){
+  const lines=document.getElementById('importText').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){alert('テキストを貼り付けてください');return;}
+  const staff=getStaff(), p=getAdminPeriod(), blocks=[];
+  for(const l of lines){
+    const nm=l.replace(/[【】\[\]\s]/g,'');
+    if(staff.includes(nm)) blocks.push({name:nm,lines:[]});
+    else if(blocks.length) blocks[blocks.length-1].lines.push(l);
+    else {alert('「'+l+'」はスタッフに登録されていません。1行目はスタッフ管理に登録した名前にしてください。');return;}
+  }
+  const items=blocks.map(b=>parseBlock(b.name,b.lines,p));
+  pendingImport={p,items};
+  const fmt=e=>{const d=new Date(e.date+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') '+(e.allday?'終日':e.start+'〜'+e.end+'時');};
   const box=document.getElementById('importPreview');
   box.innerHTML='';
   const h=document.createElement('div');
-  h.style.cssText='font-size:12px;margin-bottom:6px';
-  h.textContent=name+'：'+p.label+'（'+entries.length+'日分）。同じ人の既存の希望は上書きされます。';
+  h.style.cssText='font-size:12px;margin-bottom:8px';
+  h.textContent=p.label+' に '+items.length+'人分を取り込みます。同じ人の既存の希望は上書きされます。';
   box.appendChild(h);
-  if(warns.length){
-    const w=document.createElement('div');
-    w.style.cssText='font-size:12px;color:#a05a5a;margin-bottom:6px;white-space:pre-wrap';
-    w.textContent='⚠ '+warns.join('\n⚠ ');
-    box.appendChild(w);
-  }
-  const pre=document.createElement('div');
-  pre.style.cssText='font-size:12px;line-height:1.6;columns:2;margin-bottom:8px';
-  pre.textContent=entries.map(fmt).join('\n');
-  pre.style.whiteSpace='pre-wrap';
-  box.appendChild(pre);
-  const b1=document.createElement('button');b1.className='btn-primary';b1.textContent='この内容で保存';b1.onclick=saveImport;
-  const b2=document.createElement('button');b2.className='btn-secondary';b2.textContent='やり直す';b2.onclick=()=>{pendingImport=null;box.innerHTML='';};
+  items.forEach(it=>{
+    const sec=document.createElement('div');
+    sec.style.cssText='border-top:1px solid var(--border);padding:8px 0;font-size:12px;line-height:1.7';
+    const avail=it.entries.filter(e=>!e.unavail);
+    const t=document.createElement('div');
+    t.style.fontWeight='600';
+    t.textContent=it.name+'：出勤可 '+avail.length+'日／出勤不可 '+(it.entries.length-avail.length)+'日';
+    sec.appendChild(t);
+    if(it.warns.length){
+      const w=document.createElement('div');
+      w.style.cssText='color:#a05a5a;white-space:pre-wrap';
+      w.textContent='⚠ '+it.warns.join('\n⚠ ');
+      sec.appendChild(w);
+    }
+    const body=document.createElement('div');
+    body.style.color='var(--text-muted)';
+    body.textContent=avail.length?avail.map(fmt).join('　／　'):'出勤可の日なし';
+    sec.appendChild(body);
+    box.appendChild(sec);
+  });
+  const b1=document.createElement('button');b1.className='btn-primary';b1.style.marginTop='6px';b1.textContent='この内容で保存（'+items.length+'人分）';b1.onclick=saveImport;
+  const b2=document.createElement('button');b2.className='btn-secondary';b2.style.marginTop='6px';b2.textContent='やり直す';b2.onclick=()=>{pendingImport=null;box.innerHTML='';};
   box.appendChild(b1);box.appendChild(b2);
 }
 async function saveImport(){
   if(!pendingImport)return;
-  const {name,p,entries}=pendingImport;
-  try{await addSubmission({name,period:p.label,periodKey:p.key,entries});}catch(e){return;}
+  const {p,items}=pendingImport;
+  const done=[];
+  for(const it of items){
+    try{await addSubmission({name:it.name,period:p.label,periodKey:p.key,entries:it.entries});done.push(it.name);}
+    catch(e){alert((done.length?done.join('、')+' は保存できました。':'')+it.name+' の保存で止まりました。もう一度「やり直す」から取り込んでください。');return;}
+  }
   pendingImport=null;
   document.getElementById('importPreview').innerHTML='';
   document.getElementById('importText').value='';
-  alert(name+' の希望を保存しました');
-}
-
-// ===== Business calendar =====
-let calMonth=null, calSel=null, calSnap=null, calDirty=new Set();
-function calSnapshot(){
-  calSnap=JSON.parse(JSON.stringify({specialHours:getSpecialHours(),closedDays:getClosedDays(),reopenedDays:getReopenedDays()}));
-  calDirty=new Set();
-}
-function calMove(n){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1);renderCal();}
-function renderCal(){
-  if(!calSnap)calSnapshot();
-  if(!calMonth){const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1);}
-  const y=calMonth.getFullYear(), m=calMonth.getMonth();
-  document.getElementById('calTitle').textContent=y+'年'+(m+1)+'月';
-  const wk=getWeeklyClosedDays();
-  document.getElementById('calWeekly').value=wk.length?wk[0]:'';
-  const g=document.getElementById('calGrid'); g.innerHTML='';
-  DOW.forEach(w=>{const h=document.createElement('div');h.className='cal-h';h.textContent=w;g.appendChild(h);});
-  const first=new Date(y,m,1), last=new Date(y,m+1,0);
-  for(let i=0;i<first.getDay();i++)g.appendChild(document.createElement('div'));
-  for(let day=1;day<=last.getDate();day++){
-    const d=new Date(y,m,day), ds=toDS(d), closed=isClosedDay(d), hr=getHourRange(d);
-    const irr=getSpecialHours().some(s=>s.date===ds)||getClosedDays().some(c=>c.date===ds)||getReopenedDays().includes(ds);
-    const c=document.createElement('div');
-    c.className='cal-c'+(closed?' closed':'')+(irr?' irr':'')+(calDirty.has(ds)?' dirty':'')+(ds===calSel?' sel':'');
-    const n=document.createElement('div');
-    n.className='cal-n'+((d.getDay()===0||isHoliday(d))?' sun':d.getDay()===6?' sat':'');
-    n.textContent=day;
-    const t=document.createElement('div');t.className='cal-t';t.textContent=closed?'休':hr.start+'-'+hr.end;
-    c.appendChild(n);c.appendChild(t);
-    c.onclick=()=>{calSel=ds;renderCal();};
-    g.appendChild(c);
-  }
-  renderCalPanel();
-  renderCalSaveBox();
-}
-function renderCalPanel(){
-  const p=document.getElementById('calPanel');
-  if(!calSel){p.innerHTML='<div style="font-size:12px;color:var(--text-dim)">日付をクリックして、その日の営業時間を変更します</div>';return;}
-  const d=new Date(calSel+'T00:00:00'), closed=isClosedDay(d), hr=getHourRange(d);
-  const irr=getSpecialHours().some(s=>s.date===calSel)||getClosedDays().some(c=>c.date===calSel)||getReopenedDays().includes(calSel);
-  const opts=(a,b,v)=>{let o='';for(let h=a;h<=b;h++)o+='<option value="'+h+'"'+(h===v?' selected':'')+'>'+h+'</option>';return o;};
-  p.innerHTML='<div style="font-size:14px;margin-bottom:2px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') 現在：'+(closed?'休業':hr.start+'〜'+hr.end+'時')+'</div>'
-   +'<div class="cal-btns"><button onclick="calApply(\'open\',7,22)">7〜22時</button><button onclick="calApply(\'open\',8,22)">8〜22時</button><button class="gray" onclick="calApply(\'closed\')">休業にする</button>'+(irr?'<button class="gray" onclick="calApply(\'normal\')">通常に戻す</button>':'')+'</div>'
-   +'<div class="form-row" style="margin-top:4px"><label style="min-width:auto">時短など</label><select id="calS" class="cal-sel">'+opts(0,23,closed?8:hr.start)+'</select><span class="sep">〜</span><select id="calE" class="cal-sel">'+opts(1,24,closed?22:hr.end)+'</select><span class="sep">時</span><button class="add-btn" style="width:auto;margin:0 0 0 8px" onclick="calApplyCustom()">この時間にする</button></div>';
-}
-function renderCalSaveBox(){
-  const b=document.getElementById('calSaveBox'), n=calDirty.size;
-  b.innerHTML=n
-    ?'<div style="font-size:12px;margin-bottom:6px">未保存の変更：'+n+'日分</div><button class="btn-primary" onclick="calSave()">保存する</button><button class="btn-secondary" style="margin-top:6px;padding:8px" onclick="calRevert()">変更を取り消す</button>'
-    :'<div style="font-size:12px;color:var(--text-dim)">変更はありません。日付ごとに変更したあと、まとめて「保存する」を押します。</div>';
-}
-function calApplyCustom(){
-  const a=parseInt(document.getElementById('calS').value), b=parseInt(document.getElementById('calE').value);
-  if(b<=a){alert('終了時間は開始より後にしてください');return;}
-  calApply('open',a,b);
-}
-function calApply(mode,hs,he){
-  const ds=calSel; if(!ds)return;
-  const d=new Date(ds+'T00:00:00'), st=_cache.settings;
-  const sp=getSpecialHours().filter(s=>s.date!==ds);
-  const cl=getClosedDays().filter(c=>c.date!==ds);
-  const re=getReopenedDays().filter(x=>x!==ds);
-  const weekly=getWeeklyClosedDays().includes(d.getDay());
-  const def=isSpecialDay(d)?{start:7,end:22}:{start:8,end:22};
-  if(mode==='closed'){ if(!weekly) cl.push({id:Date.now(),date:ds,note:''}); }
-  else if(mode==='open'){
-    if(weekly) re.push(ds);
-    if(hs!==def.start||he!==def.end) sp.push({id:Date.now(),date:ds,hourStart:hs,hourEnd:he,note:''});
-  }
-  st.specialHours=sp; st.closedDays=cl; st.reopenedDays=re;
-  calDirty.add(ds);
-  renderCal();
-}
-function calRevert(){
-  if(!calSnap)return;
-  const st=_cache.settings, c=JSON.parse(JSON.stringify(calSnap));
-  st.specialHours=c.specialHours; st.closedDays=c.closedDays; st.reopenedDays=c.reopenedDays;
-  calDirty=new Set();
-  renderCal();
-}
-async function calSave(){
-  if(!calDirty.size)return;
-  showLoading(true,'保存中...');
-  try{
-    await gasPost({action:'saveSettings',specialHours:getSpecialHours(),closedDays:getClosedDays(),reopenedDays:getReopenedDays()});
-  }catch(e){showLoading(false);alert('保存に失敗しました。もう一度お試しください。');return;}
-  showLoading(false);
-  calSnapshot();
-  renderCal();
-}
-async function calSetWeekly(v){
-  showLoading(true,'保存中...');
-  try{await saveWeeklyClosedDays(v===''?[]:[parseInt(v)]);}
-  catch(e){showLoading(false);alert('保存に失敗しました。');return;}
-  showLoading(false);
-  renderCal();
+  alert(done.join('、')+' の希望を保存しました');
 }
 
 // ===== Shift View =====
