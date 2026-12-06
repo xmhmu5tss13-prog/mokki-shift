@@ -244,6 +244,9 @@ header{padding:8px 20px !important;}
 .in-left,.in-right{flex:1 1 0 !important;min-width:0;}
 #tabInput>div:first-child{max-width:1000px;margin:0 auto 10px;}
 #calWeekly{min-width:130px;padding:8px 40px 8px 14px !important;background-position:right 12px center !important;}
+.shift-table tr.first-row td{border-top:3px solid #7a5c3a !important;}
+.shift-table tr.day-b .th-staff,.shift-table td.date-cell.day-b{background:#ece3d3 !important;}
+.shift-table tr.day-a .th-staff,.shift-table td.date-cell.day-a{background:#fff;}
 </style>
 </head>
 <body>
@@ -1378,16 +1381,18 @@ function buildShiftTable(periodKey, periodData){
     table.appendChild(thead);
     const tbody=document.createElement('tbody');
 
+    let dayIdx=0;
     part.forEach(d=>{
       const ds=toDS(d);
       if(isClosedDay(d))return;
+      const dcls=(dayIdx++%2)?'day-b':'day-a';
       const hr=getHourRange(d);
       const dow=getDOW(d), isHol=isHoliday(d), isSat=d.getDay()===6, isSun=d.getDay()===0;
       const activeStaff=staff.filter(s=>{const e=lookup[s]?.[ds];return !e||!e.unavail;});
       const dateColor=isSat?'#5a8ab0':(isSun||isHol)?'#a05a5a':'var(--text)';
       const mkDateCell=rows=>{
         const td=document.createElement('td');
-        td.className='date-cell';
+        td.className='date-cell '+dcls;
         td.rowSpan=rows;
         const a=document.createElement('span');
         a.style.color=dateColor;
@@ -1404,7 +1409,7 @@ function buildShiftTable(periodKey, periodData){
 
       if(!activeStaff.length){
         const row=document.createElement('tr');
-        row.className='first-row';
+        row.className='first-row '+dcls;
         row.appendChild(mkDateCell(1));
         const td=document.createElement('td');
         td.colSpan=1+hours.length;
@@ -1417,7 +1422,8 @@ function buildShiftTable(periodKey, periodData){
 
       activeStaff.forEach((name,idx)=>{
         const row=document.createElement('tr');
-        if(idx===0){row.className='first-row';row.appendChild(mkDateCell(activeStaff.length));}
+        row.className=dcls;
+        if(idx===0){row.className='first-row '+dcls;row.appendChild(mkDateCell(activeStaff.length));}
         const tdN=document.createElement('td');
         tdN.className='th-staff';
         tdN.textContent=name;
@@ -1559,13 +1565,13 @@ function renderAdminPeriod(key,val){
   val.subs.forEach(s=>{if(!latest[s.name]||s.submittedAt>latest[s.name].submittedAt)latest[s.name]=s;});
   const missing=getStaff().filter(s=>!latest[s]);
   if(missing.length){const el=document.createElement('div');el.style.cssText='background:var(--unavail);border:1px solid var(--unavail-border);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#a05a5a';el.textContent=`未提出: ${missing.join(', ')}`;content.appendChild(el);}
-  Object.values(latest).sort((a,b)=>a.name.localeCompare(b.name)).forEach(sub=>{
+  Object.values(latest).sort((a,b)=>a.name.localeCompare(b.name)).forEach((sub,ix)=>{
     const card=document.createElement('div');card.className='submission-card';
     const sd=new Date(sub.submittedAt);
     const ds2=`${sd.getMonth()+1}/${sd.getDate()} ${String(sd.getHours()).padStart(2,'0')}:${String(sd.getMinutes()).padStart(2,'0')}`;
-    card.innerHTML=`<div class="sub-header"><div class="sub-name">${sub.name}</div><div style="display:flex;gap:8px;align-items:center"><div class="sub-meta">${ds2} 提出</div><button class="delete-btn" onclick="deleteSub('${sub.name}','${sub.periodKey}')">削除</button></div></div><div class="sub-grid" id="sg-${sub.id}"></div>`;
+    card.innerHTML=`<div class="sub-header"><div class="sub-name">${sub.name}</div><div style="display:flex;gap:8px;align-items:center"><div class="sub-meta">${ds2} 提出</div><button class="delete-btn" onclick="deleteSub('${sub.name}','${sub.periodKey}')">削除</button></div></div><div class="sub-grid" id="sg-${ix}"></div>`;
     content.appendChild(card);
-    const grid=document.getElementById(`sg-${sub.id}`);
+    const grid=document.getElementById(`sg-${ix}`);
     sub.entries.forEach(e=>{
       const dd=new Date(e.date+'T00:00:00');
       const chip=document.createElement('div');chip.className=`sub-chip ${e.unavail?'unavail':'avail'}`;
