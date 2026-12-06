@@ -156,7 +156,7 @@ select:focus{outline:none;border-color:var(--accent);}
 .shift-table th{background:var(--surface2);color:var(--text-muted);font-weight:400;white-space:nowrap;padding:4px 6px;font-family:'DM Mono',monospace;}
 .th-date{background:var(--surface2);color:var(--text);font-weight:500;padding:6px 10px;min-width:110px;vertical-align:top;}
 .th-staff{width:46px;min-width:46px;word-break:break-all;text-align:center;font-size:10px;color:var(--accent);background:var(--surface);padding:4px 2px;}
-.cell{width:28px;min-width:28px;height:28px;cursor:default;}
+.cell{width:21px;min-width:21px;height:15px;cursor:default;}
 .cell.off{background:var(--cell-off);}
 .cell.empty{background:var(--cell-empty);}
 .cell.wish{background:var(--cell-wish);cursor:pointer;}
@@ -164,15 +164,15 @@ select:focus{outline:none;border-color:var(--accent);}
 .cell.confirmed{background:var(--cell-confirmed);cursor:pointer;}
 .cell.confirmed:hover{filter:brightness(1.2);}
 .date-row-header{background:var(--surface);color:var(--text);font-size:12px;font-weight:500;padding:6px 10px;border-top:2px solid var(--border);}
-.shift-memo-bar{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.shift-memo-bar{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
 .shift-memo-bar label{font-size:11px;color:var(--text-muted);white-space:nowrap;margin-top:3px;}
-.shift-memo-bar textarea{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:12px;padding:8px 10px;resize:none;height:60px;line-height:1.5;}
+.shift-memo-bar textarea{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:12px;padding:8px 10px;resize:none;height:34px;line-height:1.5;}
 .shift-memo-bar textarea:focus{outline:none;border-color:var(--accent);}
-.shift-legend{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.shift-legend{display:flex;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
 .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted);}
 .legend-dot{width:14px;height:14px;border-radius:3px;}
 /* Period tabs for shift */
-.shift-period-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.shift-period-tabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;padding-bottom:4px;}
 .shift-period-tab{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text-muted);font-size:12px;padding:7px 14px;cursor:pointer;white-space:nowrap;font-family:'Noto Sans JP',sans-serif;}
 .shift-period-tab.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
 /* pw */
@@ -181,19 +181,69 @@ select:focus{outline:none;border-color:var(--accent);}
 .pw-wrap input:focus{outline:none;border-color:var(--accent);}
 .pw-error{color:#a05a5a;font-size:12px;margin-top:8px;display:none;}
 
+.cal-wrap{display:flex;gap:14px;align-items:flex-start;max-width:980px;}
+.cal-left{flex:0 0 520px;padding:12px;margin-bottom:0;}
+.cal-right{flex:1;min-width:300px;}
+.cal-right .settings-form{padding:12px;margin-bottom:10px;}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-c.dirty{background:#fff1c9;}
 .cal-h{text-align:center;font-size:11px;color:var(--text-dim);padding:2px 0;}
-.cal-c{background:var(--surface);border:1px solid var(--border);border-radius:6px;min-height:46px;padding:3px 2px;text-align:center;cursor:pointer;}
+.cal-c{background:var(--surface);border:1px solid var(--border);border-radius:6px;min-height:40px;padding:2px;text-align:center;cursor:pointer;}
 .cal-c.closed{background:var(--surface2);color:var(--text-dim);}
 .cal-c.irr{border-color:var(--accent);border-width:2px;}
 .cal-c.sel{background:var(--accent-soft);}
-.cal-n{font-size:13px;line-height:1.3;}
+.cal-n{font-size:13px;line-height:1.2;}
 .cal-n.sun{color:#c0504d;} .cal-n.sat{color:#4a7fb5;}
 .cal-t{font-size:10px;color:var(--text-muted);}
 .cal-sel{width:76px !important;padding:10px 26px 10px 12px !important;background-position:right 9px center !important;margin-bottom:0 !important;}
 .cal-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
-.cal-btns button{flex:1;min-width:72px;background:var(--accent-soft);border:1px solid rgba(200,151,90,0.3);border-radius:8px;color:var(--accent);font-size:13px;padding:10px 6px;cursor:pointer;}
+.cal-btns button{flex:1;min-width:110px;background:var(--accent-soft);border:1px solid rgba(200,151,90,0.3);border-radius:8px;color:var(--accent);font-size:13px;padding:10px 6px;cursor:pointer;}
 .cal-btns button.gray{background:var(--surface2);color:var(--text-muted);border-color:var(--border);}
+.in-wrap{display:flex;gap:14px;align-items:flex-start;max-width:1000px;}
+.in-wrap>.settings-form{margin-bottom:0;padding:14px;}
+.in-left{flex:1.5;}
+.in-right{flex:1;}
+.in-right select{margin-bottom:10px;}
+.shift-halves{display:flex;gap:16px;align-items:flex-start;}
+.shift-table{font-size:10px;}
+.shift-table th{padding:2px 4px;font-size:9px;}
+.shift-table .th-staff{width:44px;min-width:44px;font-size:10px;padding:0 2px;line-height:1.2;white-space:nowrap;}
+.shift-table td.date-cell{background:var(--surface);font-size:10px;text-align:center;white-space:nowrap;padding:0 5px;min-width:64px;line-height:1.2;}
+.shift-table tr.first-row td{border-top:2px solid var(--border);}
+#adminScreen>h2{display:none;}
+.admin-screen{padding:10px 16px;}
+header{padding:8px 20px !important;}
+.admin-nav{margin-top:0 !important;margin-bottom:8px !important;padding-bottom:8px !important;}
+.shift-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
+.shift-top .shift-period-tabs{margin-bottom:0;padding-bottom:0;}
+.shift-top .shift-legend{margin-bottom:0;}
+.shift-top .shift-memo-bar{margin-bottom:0;flex:1;min-width:260px;padding:4px 10px;}
+.cell{height:14px !important;}
+/* ---- v-layout tweaks ---- */
+.shift-halves{max-width:1280px;margin:0 auto;gap:56px;}
+.shift-table{user-select:none;-webkit-user-select:none;}
+.shift-halves{justify-content:center;}
+.shift-halves>table{flex:0 0 auto;min-width:0 !important;width:478px;table-layout:fixed;font-size:12px;}
+.shift-table th:nth-child(n+3){width:22px;}
+.shift-table th{font-size:11px;padding:3px 2px;}
+.shift-table th:nth-child(1){width:88px;}
+.shift-table th:nth-child(2){width:60px;}
+.shift-table .th-staff{width:auto;min-width:0;font-size:12px;padding:0 2px;}
+.shift-table td.date-cell{font-size:12px;min-width:0;padding:0 4px;}
+.shift-table td.date-cell div{font-size:10px !important;}
+.cell{width:22px !important;min-width:0 !important;height:22px !important;}
+.cal-wrap,.in-wrap{margin-left:auto;margin-right:auto;}
+.cal-wrap{max-width:1240px;}
+.cal-left{flex:0 0 700px !important;padding:16px !important;}
+.cal-grid{gap:5px;}
+.cal-c{min-height:62px !important;padding:6px 2px !important;}
+.cal-n{font-size:17px !important;}
+.cal-t{font-size:13px !important;}
+.cal-h{font-size:13px !important;padding:4px 0 !important;}
+#calTitle{font-size:18px !important;}
+.in-left,.in-right{flex:1 1 0 !important;min-width:0;}
+#tabInput>div:first-child{max-width:1000px;margin:0 auto 10px;}
+#calWeekly{min-width:130px;padding:8px 40px 8px 14px !important;background-position:right 12px center !important;}
 </style>
 </head>
 <body>
@@ -272,26 +322,28 @@ select:focus{outline:none;border-color:var(--accent);}
     <button class="admin-nav-btn active" id="navShift" onclick="switchAdminTab('shift')">シフト確認</button>
     <button class="admin-nav-btn" id="navInput" onclick="switchAdminTab('input')">希望の入力・修正</button>
     <button class="admin-nav-btn" id="navSubmissions" onclick="switchAdminTab('submissions')">提出一覧</button>
-    <button class="admin-nav-btn" id="navStaff" onclick="switchAdminTab('staff')">スタッフ管理</button>
     <button class="admin-nav-btn" id="navCal" onclick="switchAdminTab('cal')">営業カレンダー</button>
     <button class="admin-nav-btn" id="navSpecial" style="display:none" onclick="switchAdminTab('special')">特別営業時間</button>
     <button class="admin-nav-btn" id="navClosed" style="display:none" onclick="switchAdminTab('closed')">定休日・休業日</button>
     <button class="admin-nav-btn" id="navPeriod" onclick="switchAdminTab('period')">期間の調整</button>
+    <button class="admin-nav-btn" id="navStaff" onclick="switchAdminTab('staff')">スタッフ管理</button>
   </div>
 
   <!-- Shift view -->
   <div id="tabShift">
-    <div class="shift-memo-bar">
-      <label>メモ</label>
-      <textarea id="shiftMemo" placeholder="シフト全体のメモ..." onchange="saveShiftMemo()"></textarea>
+    <div class="shift-top">
+      <div class="shift-period-tabs" id="shiftPeriodTabs"></div>
+      <div class="shift-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cell-wish)"></div>希望あり</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cell-confirmed)"></div>確定</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cell-empty)"></div>希望なし</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cell-off)"></div>時間外</div>
+      </div>
+      <div class="shift-memo-bar">
+        <label>メモ</label>
+        <textarea id="shiftMemo" placeholder="シフト全体のメモ..." onchange="saveShiftMemo()"></textarea>
+      </div>
     </div>
-    <div class="shift-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--cell-wish)"></div>希望あり</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--cell-confirmed)"></div>シフト確定</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--cell-empty)"></div>希望なし</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--cell-off)"></div>営業時間外</div>
-    </div>
-    <div class="shift-period-tabs" id="shiftPeriodTabs"></div>
     <div class="shift-view-wrap">
       <div id="shiftTableWrap"></div>
     </div>
@@ -318,39 +370,50 @@ select:focus{outline:none;border-color:var(--accent);}
 
   <!-- Manual input -->
   <div id="tabInput" style="display:none">
-    <div class="settings-form">
-      <h3>希望の入力・修正</h3>
-      <select id="adminPeriodSelect" onchange="pendingImport=null;document.getElementById('importPreview').innerHTML=''"></select>
-      <select id="adminNameSelect" style="margin-top:8px"><option value="">スタッフを選択</option></select>
-      <button class="btn-primary" style="margin-top:10px" onclick="adminStartInput()">手動で入力・修正する →</button>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+      <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">対象期間</span>
+      <select id="adminPeriodSelect" style="width:auto;min-width:220px;margin-bottom:0;padding:8px 32px 8px 12px;background-position:right 10px center" onchange="pendingImport=null;document.getElementById('importPreview').innerHTML=''"></select>
     </div>
-    <div class="settings-form" style="margin-top:14px">
-      <h3>貼り付けて取り込み</h3>
-      <p class="sub" style="margin-bottom:8px">チャットで受け取ったテキストを貼ってください（1行目がイニシャル）。上の期間に取り込みます。</p>
-      <textarea id="importText" rows="8" style="width:100%" placeholder="KH&#10;12/16 ~17&#10;12/18 全&#10;12/19 x"></textarea>
-      <button class="btn-primary" style="margin-top:8px" onclick="parseImport()">読み取り結果を確認 →</button>
-      <div id="importPreview" style="margin-top:10px"></div>
+    <div class="in-wrap">
+      <div class="settings-form in-left">
+        <h3>貼り付けて取り込み</h3>
+        <p class="sub" style="margin-bottom:6px;font-size:11px">チャットで受け取ったテキストを貼ってください（1行目が名前）。同じ人の既存の希望は上書きされます。</p>
+        <textarea id="importText" rows="10" style="width:100%" placeholder="山田&#10;12/16 ~17&#10;12/18 全&#10;12/19 x"></textarea>
+        <button class="btn-primary" style="margin-top:8px;padding:10px" onclick="parseImport()">読み取り結果を確認 →</button>
+        <div id="importPreview" style="margin-top:10px"></div>
+      </div>
+      <div class="settings-form in-right">
+        <h3>手動で入力・修正</h3>
+        <p class="sub" style="margin-bottom:6px;font-size:11px">スタッフを選ぶと、日ごとに希望を入力・修正できます。</p>
+        <select id="adminNameSelect"><option value="">スタッフを選択</option></select>
+        <button class="btn-primary" style="padding:10px" onclick="adminStartInput()">入力・修正する →</button>
+      </div>
     </div>
   </div>
 
   <!-- Calendar -->
   <div id="tabCal" style="display:none">
-    <div class="settings-form">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-        <button class="btn-secondary" style="width:auto;margin:0;padding:6px 14px" onclick="calMove(-1)">◀</button>
-        <div id="calTitle" style="font-size:15px"></div>
-        <button class="btn-secondary" style="width:auto;margin:0;padding:6px 14px" onclick="calMove(1)">▶</button>
+    <div class="cal-wrap">
+      <div class="settings-form cal-left">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <button class="btn-secondary" style="width:auto;margin:0;padding:4px 12px" onclick="calMove(-1)">◀</button>
+          <div id="calTitle" style="font-size:15px"></div>
+          <button class="btn-secondary" style="width:auto;margin:0;padding:4px 12px" onclick="calMove(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <p style="font-size:11px;color:var(--text-dim);margin-top:6px">数字は営業時間（休＝休業）。太枠＝イレギュラー設定の日、黄色＝未保存の変更。</p>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <p style="font-size:11px;color:var(--text-dim);margin-top:8px">各日の数字は営業時間（休＝定休日・休業）。太い枠はイレギュラー設定済みの日。</p>
-    </div>
-    <div class="settings-form" id="calPanel"></div>
-    <div class="settings-form">
-      <div class="form-row" style="flex-wrap:wrap">
-        <label style="min-width:auto">毎週の定休日</label>
-        <select id="calWeekly" style="margin-bottom:0" onchange="calSetWeekly(this.value)">
-          <option value="">なし</option><option value="0">日曜日</option><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option>
-        </select>
+      <div class="cal-right">
+        <div class="settings-form" id="calPanel"></div>
+        <div class="settings-form" id="calSaveBox"></div>
+        <div class="settings-form">
+          <div class="form-row" style="flex-wrap:wrap">
+            <label style="min-width:auto">毎週の定休日</label>
+            <select id="calWeekly" style="margin-bottom:0;width:auto" onchange="calSetWeekly(this.value)">
+              <option value="">なし</option><option value="0">日曜日</option><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option>
+            </select>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -962,6 +1025,10 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbxSK0AtvUmPnUaZtbun-ads
 const ADMIN_PW='1234';
 
 function switchAdminTab(tab){
+  if(calDirty.size&&tab!=='cal'){
+    if(!confirm('営業カレンダーに保存していない変更があります。破棄して移動しますか？'))return;
+    calRevert();
+  }
   ['shift','input','submissions','staff','cal','special','closed','period'].forEach(t=>{
     document.getElementById('nav'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active',t===tab);
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display=t===tab?'':'none';
@@ -1100,9 +1167,14 @@ async function saveImport(){
 }
 
 // ===== Business calendar =====
-let calMonth=null, calSel=null;
+let calMonth=null, calSel=null, calSnap=null, calDirty=new Set();
+function calSnapshot(){
+  calSnap=JSON.parse(JSON.stringify({specialHours:getSpecialHours(),closedDays:getClosedDays(),reopenedDays:getReopenedDays()}));
+  calDirty=new Set();
+}
 function calMove(n){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1);renderCal();}
 function renderCal(){
+  if(!calSnap)calSnapshot();
   if(!calMonth){const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1);}
   const y=calMonth.getFullYear(), m=calMonth.getMonth();
   document.getElementById('calTitle').textContent=y+'年'+(m+1)+'月';
@@ -1116,7 +1188,7 @@ function renderCal(){
     const d=new Date(y,m,day), ds=toDS(d), closed=isClosedDay(d), hr=getHourRange(d);
     const irr=getSpecialHours().some(s=>s.date===ds)||getClosedDays().some(c=>c.date===ds)||getReopenedDays().includes(ds);
     const c=document.createElement('div');
-    c.className='cal-c'+(closed?' closed':'')+(irr?' irr':'')+(ds===calSel?' sel':'');
+    c.className='cal-c'+(closed?' closed':'')+(irr?' irr':'')+(calDirty.has(ds)?' dirty':'')+(ds===calSel?' sel':'');
     const n=document.createElement('div');
     n.className='cal-n'+((d.getDay()===0||isHoliday(d))?' sun':d.getDay()===6?' sat':'');
     n.textContent=day;
@@ -1126,26 +1198,32 @@ function renderCal(){
     g.appendChild(c);
   }
   renderCalPanel();
+  renderCalSaveBox();
 }
 function renderCalPanel(){
   const p=document.getElementById('calPanel');
-  if(!calSel){p.innerHTML='<div style="font-size:12px;color:var(--text-dim)">日付をタップすると、その日の営業時間を変更できます</div>';return;}
+  if(!calSel){p.innerHTML='<div style="font-size:12px;color:var(--text-dim)">日付をクリックして、その日の営業時間を変更します</div>';return;}
   const d=new Date(calSel+'T00:00:00'), closed=isClosedDay(d), hr=getHourRange(d);
   const irr=getSpecialHours().some(s=>s.date===calSel)||getClosedDays().some(c=>c.date===calSel)||getReopenedDays().includes(calSel);
   const opts=(a,b,v)=>{let o='';for(let h=a;h<=b;h++)o+='<option value="'+h+'"'+(h===v?' selected':'')+'>'+h+'</option>';return o;};
-  p.innerHTML='<div style="font-size:14px;margin-bottom:4px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') 現在：'+(closed?'休業':hr.start+'〜'+hr.end+'時')+'</div>'
+  p.innerHTML='<div style="font-size:14px;margin-bottom:2px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+getDOW(d)+') 現在：'+(closed?'休業':hr.start+'〜'+hr.end+'時')+'</div>'
    +'<div class="cal-btns"><button onclick="calApply(\'open\',7,22)">7〜22時</button><button onclick="calApply(\'open\',8,22)">8〜22時</button><button class="gray" onclick="calApply(\'closed\')">休業にする</button>'+(irr?'<button class="gray" onclick="calApply(\'normal\')">通常に戻す</button>':'')+'</div>'
-   +'<div class="form-row" style="margin-top:6px"><label style="min-width:auto">時短など</label><select id="calS" class="cal-sel">'+opts(0,23,closed?8:hr.start)+'</select><span class="sep">〜</span><select id="calE" class="cal-sel">'+opts(1,24,closed?22:hr.end)+'</select><span class="sep">時</span></div>'
-   +'<button class="add-btn" style="margin-top:8px" onclick="calApplyCustom()">この時間にする</button>';
+   +'<div class="form-row" style="margin-top:4px"><label style="min-width:auto">時短など</label><select id="calS" class="cal-sel">'+opts(0,23,closed?8:hr.start)+'</select><span class="sep">〜</span><select id="calE" class="cal-sel">'+opts(1,24,closed?22:hr.end)+'</select><span class="sep">時</span><button class="add-btn" style="width:auto;margin:0 0 0 8px" onclick="calApplyCustom()">この時間にする</button></div>';
+}
+function renderCalSaveBox(){
+  const b=document.getElementById('calSaveBox'), n=calDirty.size;
+  b.innerHTML=n
+    ?'<div style="font-size:12px;margin-bottom:6px">未保存の変更：'+n+'日分</div><button class="btn-primary" onclick="calSave()">保存する</button><button class="btn-secondary" style="margin-top:6px;padding:8px" onclick="calRevert()">変更を取り消す</button>'
+    :'<div style="font-size:12px;color:var(--text-dim)">変更はありません。日付ごとに変更したあと、まとめて「保存する」を押します。</div>';
 }
 function calApplyCustom(){
   const a=parseInt(document.getElementById('calS').value), b=parseInt(document.getElementById('calE').value);
   if(b<=a){alert('終了時間は開始より後にしてください');return;}
   calApply('open',a,b);
 }
-async function calApply(mode,hs,he){
+function calApply(mode,hs,he){
   const ds=calSel; if(!ds)return;
-  const d=new Date(ds+'T00:00:00');
+  const d=new Date(ds+'T00:00:00'), st=_cache.settings;
   const sp=getSpecialHours().filter(s=>s.date!==ds);
   const cl=getClosedDays().filter(c=>c.date!==ds);
   const re=getReopenedDays().filter(x=>x!==ds);
@@ -1156,12 +1234,25 @@ async function calApply(mode,hs,he){
     if(weekly) re.push(ds);
     if(hs!==def.start||he!==def.end) sp.push({id:Date.now(),date:ds,hourStart:hs,hourEnd:he,note:''});
   }
+  st.specialHours=sp; st.closedDays=cl; st.reopenedDays=re;
+  calDirty.add(ds);
+  renderCal();
+}
+function calRevert(){
+  if(!calSnap)return;
+  const st=_cache.settings, c=JSON.parse(JSON.stringify(calSnap));
+  st.specialHours=c.specialHours; st.closedDays=c.closedDays; st.reopenedDays=c.reopenedDays;
+  calDirty=new Set();
+  renderCal();
+}
+async function calSave(){
+  if(!calDirty.size)return;
   showLoading(true,'保存中...');
   try{
-    await gasPost({action:'saveSettings',specialHours:sp,closedDays:cl,reopenedDays:re});
-    _cache.settings.specialHours=sp;_cache.settings.closedDays=cl;_cache.settings.reopenedDays=re;
+    await gasPost({action:'saveSettings',specialHours:getSpecialHours(),closedDays:getClosedDays(),reopenedDays:getReopenedDays()});
   }catch(e){showLoading(false);alert('保存に失敗しました。もう一度お試しください。');return;}
   showLoading(false);
+  calSnapshot();
   renderCal();
 }
 async function calSetWeekly(v){
@@ -1239,108 +1330,165 @@ function buildShiftTable(periodKey, periodData){
 
   const staff=getStaff().filter(s=>latestByName[s]); // only submitted staff
 
-  // Build table
-  const table=document.createElement('table');
-  table.className='shift-table';
+  cellMap={};
+  // Split into two halves (e.g. 16th-end of month | 1st-15th)
+  let splitIdx=dates.findIndex((d,k)=>k>0&&d.getDate()===1);
+  if(splitIdx<0)splitIdx=Math.ceil(dates.length/2);
+  const halves=[dates.slice(0,splitIdx),dates.slice(splitIdx)].filter(a=>a.length);
 
-  // Header row
-  const thead=document.createElement('thead');
-  const hr0=document.createElement('tr');
-  const thCorner=document.createElement('th');
-  thCorner.style.cssText='min-width:110px;width:110px;';
-  hr0.appendChild(thCorner);
-  const thStaffLabel=document.createElement('th');
-  thStaffLabel.style.cssText='min-width:32px;';
-  hr0.appendChild(thStaffLabel);
-  hours.forEach(h=>{
-    const th=document.createElement('th');
-    th.textContent=h;
-    th.style.cssText='font-family:"DM Mono",monospace;font-size:10px;width:28px;min-width:28px;text-align:center;padding:3px 0;';
-    hr0.appendChild(th);
-  });
-  thead.appendChild(hr0);
-  table.appendChild(thead);
-
-  const tbody=document.createElement('tbody');
-
-  dates.forEach(d=>{
-    const ds=toDS(d);
-    if(isClosedDay(d))return;
-    const hr=getHourRange(d);
-    const dow=getDOW(d), isHol=isHoliday(d), isSat=d.getDay()===6, isSun=d.getDay()===0;
-
-    // Filter staff who are not on rest
-    const activeStaff=staff.filter(s=>{
-      const e=lookup[s]?.[ds];
-      return !e || !e.unavail;
+  const makeHalf=part=>{
+    const table=document.createElement('table');
+    table.className='shift-table';
+    const thead=document.createElement('thead');
+    const hr0=document.createElement('tr');
+    ['日付','名前'].forEach(t=>{const th=document.createElement('th');th.textContent=t;hr0.appendChild(th);});
+    hours.forEach(h=>{
+      const th=document.createElement('th');
+      th.textContent=h;
+      th.style.cssText='font-family:"DM Mono",monospace;text-align:center;padding:2px 0;';
+      hr0.appendChild(th);
     });
+    thead.appendChild(hr0);
+    table.appendChild(thead);
+    const tbody=document.createElement('tbody');
 
-    // Date header row
-    const dateRow=document.createElement('tr');
-    const tdDate=document.createElement('td');
-    tdDate.colSpan=2+hours.length;
-    tdDate.className='date-row-header';
-    let dateColor=isSat?'#5a8ab0':(isSun||isHol)?'#a05a5a':'var(--text)';
-    tdDate.innerHTML=`<span style="color:${dateColor}">${d.getMonth()+1}月${d.getDate()}日 (${dow}${isHol?'・祝':''})</span>`;
-    if(hr.isSpecial)tdDate.innerHTML+=`<span style="font-size:10px;color:#8ab05a;margin-left:8px">⚡ ${hr.start}〜${hr.end}時</span>`;
-    if(!activeStaff.length)tdDate.innerHTML+=`<span style="font-size:10px;color:var(--text-dim);margin-left:8px">希望者なし</span>`;
-    dateRow.appendChild(tdDate);
-    tbody.appendChild(dateRow);
-    if(!activeStaff.length)return;
-
-    // Staff rows
-    activeStaff.forEach(name=>{
-      const row=document.createElement('tr');
-      // Staff label
-      const tdName=document.createElement('td');
-      tdName.className='th-staff';
-      tdName.textContent=name;
-      row.appendChild(tdName);
-      // Empty first col (date already shown)
-      const tdSpacer=document.createElement('td');
-      tdSpacer.style.cssText='width:0;padding:0;border:none;';
-      row.insertBefore(tdSpacer,tdName); // insert before name
-      // Actually let's redo: first col is blank (for alignment), second is name
-      row.innerHTML='';
-      const tdBlank=document.createElement('td');
-      tdBlank.style.cssText='width:110px;min-width:110px;border:none;background:var(--surface2);';
-      row.appendChild(tdBlank);
-      const tdN=document.createElement('td');
-      tdN.className='th-staff';
-      tdN.textContent=name;
-      row.appendChild(tdN);
-
-      const entry=lookup[name]?.[ds];
-      const isAllday=entry&&entry.allday;
-      const wishStart=isAllday?hr.start:(entry?entry.start:null);
-      const wishEnd=isAllday?hr.end:(entry?entry.end:null);
-
-      hours.forEach(h=>{
+    part.forEach(d=>{
+      const ds=toDS(d);
+      if(isClosedDay(d))return;
+      const hr=getHourRange(d);
+      const dow=getDOW(d), isHol=isHoliday(d), isSat=d.getDay()===6, isSun=d.getDay()===0;
+      const activeStaff=staff.filter(s=>{const e=lookup[s]?.[ds];return !e||!e.unavail;});
+      const dateColor=isSat?'#5a8ab0':(isSun||isHol)?'#a05a5a':'var(--text)';
+      const mkDateCell=rows=>{
         const td=document.createElement('td');
-        td.className='cell';
-        const inHours=h>=hr.start&&h<hr.end;
-        if(!inHours){td.className='cell off';row.appendChild(td);return;}
-        const hasWish=wishStart!==null&&h>=wishStart&&h<wishEnd;
-        const confKey=`${ds}__${name}__${h}`;
-        const isConfirmed=confirmed[periodKey][confKey];
-        if(isConfirmed){td.className='cell confirmed';}
-        else if(hasWish){td.className='cell wish';}
-        else{td.className='cell empty';}
-        // Click handler
-        if(hasWish||isConfirmed){
-          td.addEventListener('click',()=>toggleConfirmed(periodKey,ds,name,h,td));
-          td.addEventListener('mouseenter',e=>{if(e.buttons===1)toggleConfirmed(periodKey,ds,name,h,td);});
+        td.className='date-cell';
+        td.rowSpan=rows;
+        const a=document.createElement('span');
+        a.style.color=dateColor;
+        a.textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+dow+(isHol?'祝':'');
+        td.appendChild(a);
+        if(hr.isSpecial){
+          const b=document.createElement('div');
+          b.style.cssText='font-size:9px;color:#8ab05a';
+          b.textContent='⚡'+hr.start+'-'+hr.end;
+          td.appendChild(b);
         }
-        row.appendChild(td);
-      });
-      tbody.appendChild(row);
-    });
-  });
+        return td;
+      };
 
-  table.appendChild(tbody);
+      if(!activeStaff.length){
+        const row=document.createElement('tr');
+        row.className='first-row';
+        row.appendChild(mkDateCell(1));
+        const td=document.createElement('td');
+        td.colSpan=1+hours.length;
+        td.style.cssText='font-size:9px;color:var(--text-dim);padding:0 6px;';
+        td.textContent='希望者なし';
+        row.appendChild(td);
+        tbody.appendChild(row);
+        return;
+      }
+
+      activeStaff.forEach((name,idx)=>{
+        const row=document.createElement('tr');
+        if(idx===0){row.className='first-row';row.appendChild(mkDateCell(activeStaff.length));}
+        const tdN=document.createElement('td');
+        tdN.className='th-staff';
+        tdN.textContent=name;
+        row.appendChild(tdN);
+
+        const entry=lookup[name]?.[ds];
+        const isAllday=entry&&entry.allday;
+        const wishStart=isAllday?hr.start:(entry?entry.start:null);
+        const wishEnd=isAllday?hr.end:(entry?entry.end:null);
+
+        hours.forEach(h=>{
+          const td=document.createElement('td');
+          td.className='cell';
+          const inHours=h>=hr.start&&h<hr.end;
+          if(!inHours){td.className='cell off';row.appendChild(td);return;}
+          const hasWish=wishStart!==null&&h>=wishStart&&h<wishEnd;
+          const confKey=`${ds}__${name}__${h}`;
+          const isConfirmed=confirmed[periodKey][confKey];
+          if(isConfirmed){td.className='cell confirmed';}
+          else if(hasWish){td.className='cell wish';}
+          else{td.className='cell empty';}
+          if(hasWish||isConfirmed){
+            td.dataset.wish=hasWish?'1':'';
+            cellMap[confKey]=td;
+            td.addEventListener('mousedown',e=>{e.preventDefault();startDrag(periodKey,ds+'__'+name,confKey);});
+            td.addEventListener('mouseenter',()=>dragOver(ds+'__'+name,confKey));
+          }
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+    });
+    table.appendChild(tbody);
+    return table;
+  };
+
+  const box=document.createElement('div');
+  box.className='shift-halves';
+  halves.forEach(part=>box.appendChild(makeHalf(part)));
   wrap.innerHTML='';
-  wrap.appendChild(table);
+  wrap.appendChild(box);
 }
+
+let cellMap={}, dragState=null, undoStack=[], redoStack=[];
+function setConfirmedCell(periodKey,key,val){
+  const c=getConfirmed();
+  if(!c[periodKey])c[periodKey]={};
+  if(val)c[periodKey][key]=true; else delete c[periodKey][key];
+  const td=cellMap[key];
+  if(td)td.className=val?'cell confirmed':(td.dataset.wish?'cell wish':'cell empty');
+}
+function isConfirmedCell(periodKey,key){const c=getConfirmed();return !!(c[periodKey]&&c[periodKey][key]);}
+function applyDrag(key){
+  if(!dragState)return;
+  const cur=isConfirmedCell(dragState.periodKey,key);
+  if(cur===dragState.mode)return;
+  dragState.changes.push({key,prev:cur,next:dragState.mode});
+  setConfirmedCell(dragState.periodKey,key,dragState.mode);
+}
+function startDrag(periodKey,row,key){
+  dragState={periodKey,row,mode:!isConfirmedCell(periodKey,key),changes:[]};
+  applyDrag(key);
+}
+function dragOver(row,key){
+  if(!dragState||dragState.row!==row)return;
+  applyDrag(key);
+}
+async function persistConfirmed(periodKey){
+  try{await saveConfirmedData(periodKey,getConfirmed()[periodKey]||{});}
+  catch(e){alert('保存に失敗しました。もう一度お試しください。');}
+}
+document.addEventListener('mouseup',async()=>{
+  if(!dragState)return;
+  const d=dragState; dragState=null;
+  if(!d.changes.length)return;
+  undoStack.push({periodKey:d.periodKey,changes:d.changes});
+  redoStack=[];
+  await persistConfirmed(d.periodKey);
+});
+document.addEventListener('keydown',async e=>{
+  if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;
+  const tab=document.getElementById('tabShift');
+  if(!document.getElementById('adminScreen').classList.contains('active')||tab.style.display==='none')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;
+  e.preventDefault();
+  if(e.shiftKey){
+    const a=redoStack.pop(); if(!a)return;
+    a.changes.forEach(c=>setConfirmedCell(a.periodKey,c.key,c.next));
+    undoStack.push(a);
+    await persistConfirmed(a.periodKey);
+  } else {
+    const a=undoStack.pop(); if(!a)return;
+    a.changes.slice().reverse().forEach(c=>setConfirmedCell(a.periodKey,c.key,c.prev));
+    redoStack.push(a);
+    await persistConfirmed(a.periodKey);
+  }
+});
 
 async function toggleConfirmed(periodKey,ds,name,h,td){
   const confirmed=getConfirmed();
