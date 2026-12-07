@@ -270,6 +270,11 @@ header{padding:8px 20px !important;}
 .shift-table td,.shift-table th{border-color:#9a9a9a;}
 .shift-table tr.day-first>td{border-top:2px solid #7a5c3a !important;}
 .shift-table td.dcell{border-right-color:#9a9a9a;}
+.shift-table td,.shift-table th{border-color:#222;}
+.shift-table td.th-staff{color:inherit;}
+.shift-table td.dcell.closed{padding:0 6px 0 12px;vertical-align:middle;}
+.shift-table td.dcell.closed+td.dcell.closed{padding:0;border-left:1px solid #222;}
+.shift-table td.cell.off{background:#c4c0b8;}
 </style>
 </head>
 <body>
@@ -1415,8 +1420,9 @@ function buildShiftTable(periodKey, periodData){
         const crow=document.createElement('tr');
         crow.className='day-first';
         const dc=document.createElement('td');
-        dc.colSpan=2;dc.className='dcell closed';dc.textContent=label;
+        dc.className='dcell closed';dc.textContent=label;
         crow.appendChild(dc);
+        const dn=document.createElement('td');dn.className='dcell closed';crow.appendChild(dn);
         hours.forEach(()=>{const td=document.createElement('td');td.className='hdrc closed';crow.appendChild(td);});
         tbody.appendChild(crow);
         return;
