@@ -275,6 +275,11 @@ header{padding:8px 20px !important;}
 .shift-table td.dcell.closed{padding:0 6px 0 12px;vertical-align:middle;}
 .shift-table td.dcell.closed+td.dcell.closed{padding:0;border-left:1px solid #222;}
 .shift-table td.cell.off{background:#c4c0b8;}
+.shift-table td.dcell{border-right:1px solid #222 !important;}
+.shift-table td.dcell.single{vertical-align:middle;padding:0 6px 0 12px;}
+.shift-table tr.day-first>td{border-top:2px solid #222 !important;}
+.shift-table{border:2px solid #222;}
+.shift-table td.dcell.closed+td.dcell.closed{border-left:1px solid #222 !important;}
 </style>
 </head>
 <body>
@@ -1430,7 +1435,7 @@ function buildShiftTable(periodKey, periodData){
       const activeStaff=staff.filter(s=>{const e=lookup[s]?.[ds];return !e||!e.unavail;});
       const mkDate=n=>{
         const dc=document.createElement('td');
-        dc.rowSpan=n;dc.className='dcell '+cls;dc.textContent=label;
+        dc.rowSpan=n;dc.className='dcell '+cls+(n===1?' single':'');dc.textContent=label;
         if(hr.isSpecial)dc.title='特別営業時間 '+hr.start+'〜'+hr.end+'時';
         return dc;
       };
