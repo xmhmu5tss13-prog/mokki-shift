@@ -258,6 +258,15 @@ header{padding:8px 20px !important;}
 .shift-table td.hdrc{background:#bdbdbd;}
 .shift-table td.hdrc.closed{background:#666;}
 .shift-table td.blank{background:#fff;border-bottom:none;}
+
+.shift-table tr.day-first>td{border-top:2px solid #7a5c3a !important;}
+.shift-table td.dcell{vertical-align:top;padding:3px 6px 0 12px;height:auto;}
+.shift-table td.dcell.closed{vertical-align:middle;}
+.shift-table tr.day-first td.dcell.closed,.shift-table tr.day-first td.hdrc{height:22px;}
+.shift-table th:nth-child(1){width:104px;}
+.shift-halves>table{width:494px !important;}
+.shift-halves{justify-content:flex-start !important;width:max-content;max-width:none !important;margin:0 auto !important;}
+#shiftTableWrap{overflow-x:auto;padding-bottom:6px;}
 </style>
 </head>
 <body>
@@ -1397,29 +1406,35 @@ function buildShiftTable(periodKey, periodData){
       const closed=isClosedDay(d);
       const hr=getHourRange(d);
       const dow=getDOW(d), isHol=isHoliday(d), isSat=d.getDay()===6, isSun=d.getDay()===0;
-      // day header row
-      const hrow=document.createElement('tr');
-      hrow.className='day-hdr';
-      const dc=document.createElement('td');
-      dc.colSpan=2;
-      dc.className='dcell '+(closed?'closed':(isSun||isHol)?'sun':isSat?'sat':hr.isSpecial?'sp':'wd');
-      dc.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 ('+dow+')';
-      if(hr.isSpecial&&!closed)dc.title='特別営業時間 '+hr.start+'〜'+hr.end+'時';
-      hrow.appendChild(dc);
-      hours.forEach(()=>{
-        const td=document.createElement('td');
-        td.className='hdrc'+(closed?' closed':'');
-        hrow.appendChild(td);
-      });
-      tbody.appendChild(hrow);
-      if(closed)return;
-
+      const cls=closed?'closed':(isSun||isHol)?'sun':isSat?'sat':hr.isSpecial?'sp':'wd';
+      const label=(d.getMonth()+1)+'月'+d.getDate()+'日 ('+dow+')';
+      if(closed){
+        const crow=document.createElement('tr');
+        crow.className='day-first';
+        const dc=document.createElement('td');
+        dc.colSpan=2;dc.className='dcell closed';dc.textContent=label;
+        crow.appendChild(dc);
+        hours.forEach(()=>{const td=document.createElement('td');td.className='hdrc closed';crow.appendChild(td);});
+        tbody.appendChild(crow);
+        return;
+      }
       const activeStaff=staff.filter(s=>{const e=lookup[s]?.[ds];return !e||!e.unavail;});
-      activeStaff.forEach(name=>{
+      const mkDate=n=>{
+        const dc=document.createElement('td');
+        dc.rowSpan=n;dc.className='dcell '+cls;dc.textContent=label;
+        if(hr.isSpecial)dc.title='特別営業時間 '+hr.start+'〜'+hr.end+'時';
+        return dc;
+      };
+      if(!activeStaff.length){
+        const row=document.createElement('tr');row.className='day-first';
+        row.appendChild(mkDate(1));
+        row.appendChild(document.createElement('td')).className='th-staff';
+        hours.forEach(()=>{const td=document.createElement('td');td.className='cell off';row.appendChild(td);});
+        tbody.appendChild(row);
+      }
+      activeStaff.forEach((name,ix)=>{
         const row=document.createElement('tr');
-        const blank=document.createElement('td');
-        blank.className='blank';
-        row.appendChild(blank);
+        if(ix===0){row.className='day-first';row.appendChild(mkDate(activeStaff.length));}
         const tdN=document.createElement('td');
         tdN.className='th-staff';
         tdN.textContent=name;
