@@ -822,6 +822,7 @@ document.getElementById('nameSelect').onchange = function() {
 };
 
 // ===== Input =====
+let loadedSnap={};
 async function startInput() {
   showLoading(true, '読み込み中...');
   try {
@@ -839,12 +840,13 @@ async function startInput() {
   document.getElementById('mainTitle').textContent = `${selectedName} さんの希望`;
   const existing = getSubmissions().filter(s=>s.name===selectedName&&s.periodKey===currentPeriod.key);
   if (existing.length) {
-    const latest = existing.sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
+    const latest = existing.sort((a,b)=>String(b.submittedAt||'').localeCompare(String(a.submittedAt||'')))[0];
     latest.entries.forEach(e => { if (dayData[e.date]!==undefined) dayData[e.date]={unavail:e.unavail,allday:e.allday||false,start:e.start,end:e.end,note:e.note||''}; });
-    document.getElementById('mainSub').textContent = '前回の内容を読み込みました。修正して再送信できます。';
+    document.getElementById('mainSub').textContent = '前回の内容（'+latest.entries.length+'日分）を読み込みました。変えたい日だけ直して送信してください。';
   } else {
     document.getElementById('mainSub').textContent = 'タップで時間を設定 / 「終日OK」または「×休み」をタップ';
   }
+  loadedSnap=JSON.parse(JSON.stringify(dayData));
   renderDays(dates);
   showScreen('mainScreen');
   document.getElementById('submitBar').style.display = '';
@@ -1017,9 +1019,17 @@ function backToMain(){showScreen('mainScreen');document.getElementById('submitBa
 
 async function submitData(){
   const entries=[];
+  let prev={};
+  try{
+    const sv=await gasGet('getSubmissions');
+    const ex=(sv.submissions||[]).filter(x=>x.name===selectedName&&x.periodKey===currentPeriod.key)
+      .sort((a,b)=>String(b.submittedAt||'').localeCompare(String(a.submittedAt||'')))[0];
+    if(ex)ex.entries.forEach(x=>{prev[x.date]=x;});
+  }catch(e){}
   getDatesInPeriod(currentPeriod).forEach(d=>{
     const ds=toDS(d), e=dayData[ds];
     if(e.unavail||e.allday||e.start!==null) entries.push({date:ds,unavail:e.unavail,allday:e.allday,start:e.start,end:e.end,note:e.note});
+    else if(prev[ds]&&JSON.stringify(e)===JSON.stringify(loadedSnap[ds])) entries.push(prev[ds]); // 触っていない日は前回の内容を残す
   });
   try {
     await addSubmission({name:selectedName,period:currentPeriod.label,periodKey:currentPeriod.key,entries});
